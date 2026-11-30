@@ -392,15 +392,16 @@ F<sub>0.05; 3, {M['dfe']}</sub> = {f(A['F_crit'], 3)} and the p-value is {pv(A['
 adds significant explanatory power to the model.</p>
 
 <h4>(d) Interpretation of the coefficients</h4>
-<p>Each coefficient is the expected change in price, in AED million, for a one-unit increase in the predictor when all
-other predictors are held constant. An additional square metre raises the expected price by about {aed(b['Size'])}.
-At a fixed floor area, one more bedroom lowers the expected price by about {aed(b['Bedrooms'])}, which suggests that
-the same space divided into more rooms is valued slightly less; part (f) shows that this estimate is unstable. A villa
-is expected to sell for about {aed(b['Villa'])} less than a flat of equal size. Most villas are located in suburban
-master communities, where the price per square metre is lower than in high-rise districts. Off-plan purchases cost
-about {aed(b['OffPlan'])} more than comparable ready units. Relative to the base group of other areas, a Business Bay
-address adds about {aed(b['BusinessBay'])} and a Dubai Marina address about {aed(b['Marina'])}, whereas a property in
-JVC is about {aed(b['JVC'])} cheaper. Since the model contains location dummies with Size as a covariate, it is
+<p>Each coefficient is the difference in expected price, in AED million, associated with a one-unit difference in the
+predictor when all other predictors are held constant. An additional square metre is associated with a higher expected
+price, by about {aed(b['Size'])}. At a fixed floor area, one more bedroom is associated with an expected price about
+{aed(b['Bedrooms'])} lower, which suggests that the same space divided into more rooms is valued slightly less; part (f)
+shows that this estimate is unstable. A villa is associated with a price about {aed(b['Villa'])} lower than a flat of
+equal size. Most villas are located in suburban master communities, where the price per square metre is lower than in
+high-rise districts. Off-plan purchases are associated with a price about {aed(b['OffPlan'])} higher than comparable
+ready units. Relative to the base group of other areas, a Business Bay address is associated with a price about
+{aed(b['BusinessBay'])} higher and a Dubai Marina address with a price about {aed(b['Marina'])} higher, whereas a
+property in JVC is associated with a price about {aed(b['JVC'])} lower. Since the model contains location dummies with Size as a covariate, it is
 equivalent to an ANCOVA model, in which area effects are compared after adjusting for size. The intercept
 ({f(b['Intercept'], 4)}) has no practical interpretation, because a property of zero floor area lies outside the range
 of the data.</p>
@@ -432,7 +433,8 @@ exception. Its sign changes without the influential observations (b = {f(sens_ra
 and its HC3 p-value is {f(sens_raw.loc['Bedrooms', 'HC3 p'], 3)}, so the negative bedroom effect should not be relied
 upon. Parking becomes significant with HC3 standard errors (p = {f(sens_raw.loc['Parking', 'HC3 p'], 3)}), which places
 its effect on the borderline. A log-log specification, regressing ln(Price) on ln(Size) and the same dummies, reaches
-R² = {f(D['log_R2'], 3)} and removes most of the non-constant variance.</p>
+R² = {f(D['log_R2'], 3)} and removes most of the non-constant variance. Because the data are observational, these
+coefficients describe associations in the 2025 market and should not be interpreted as causal effects.</p>
 
 <h4>(g) Prediction (Table {T['pred']})</h4>
 <p>For a 110 m², two-bedroom, off-plan flat with parking in Business Bay, the point estimate is ŷ = AED {f(P['yhat'], 3)}
@@ -458,8 +460,9 @@ estimators are nearly unbiased. {miss_sentence}Measurement error in the auxiliar
 this gain in efficiency (Maneesha and Singh, 2002).</p>
 
 <h4>(i) Business implication</h4>
-<p>In the 2025 Dubai market, floor area is the main determinant of price, at about {aed(b['Size'])} per square metre.
-Location and off-plan status shift the price level by several hundred thousand dirhams. A buyer comparing properties
+<p>In the 2025 Dubai market, floor area is the strongest predictor of price, at about {aed(b['Size'])} per square
+metre. Location and off-plan status are associated with differences in the price level of several hundred thousand
+dirhams. A buyer comparing properties
 would therefore obtain a fairer comparison from the price per square metre within the same area than from the number
 of bedrooms.</p>
 
