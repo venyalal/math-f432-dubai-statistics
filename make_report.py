@@ -200,8 +200,9 @@ low_all = all(sb[c].idxmin() == k2["best"] for c in sb.columns if c.startswith("
 t_sb = table("sb", sb, f"Forecast accuracy. Training: one-step-ahead fit, {k2['start']} to {k2['train_end']} "
                        f"({k2['train_n']} months). Holdout: 12-step-ahead forecast, {k2['test_start']} to {k2['test_end']}",
              {c: num(3) for c in sb.columns},
-             note="MAD in °C, MSE in °C², MAPE in %. The random forest training errors are out-of-bag "
-                  "predictions for the 178 months with a 12-month lag available.")
+             note="MAD in °C, MSE in °C², MAPE in %. The training columns for the random forest are out-of-bag "
+                  f"errors for the {k2['rf_train_n']} months with a 12-month lag available, whereas the training "
+                  "columns for the other methods are one-step-ahead fitted errors.")
 
 fc = pd.read_csv(O2 / "forecast.csv", index_col=0, parse_dates=True)
 fct = fc[["forecast", "lo95", "hi95", "forecast_alt", "lo95_alt", "hi95_alt"]].copy()
@@ -228,6 +229,11 @@ est_raw = pd.read_csv(O1 / "mean_estimation.csv", index_col=0)
 e_mean, e_lr = est_raw.loc["Sample mean"], est_raw.loc["Regression estimator"]
 mean_covers = e_mean["95% CI low"] <= PM["Y_bar"] <= e_mean["95% CI high"]
 lr_covers = e_lr["95% CI low"] <= PM["Y_bar"] <= e_lr["95% CI high"]
+cov_mean = pd.read_csv(O1 / "mean_simulation.csv", index_col=0).loc["Sample mean", "95% CI coverage (%)"]
+miss_sentence = ("" if mean_covers else
+                 "The failure of the sample-mean interval to contain Ȳ is attributable to chance in this single sample, "
+                 f"since across the {PM['n_sim']:,} repeated samples its 95% intervals covered Ȳ in {cov_mean:.1f}% of "
+                 "cases, which is close to the nominal level of 95%. ")
 top1 = top.iloc[0]
 
 
@@ -420,7 +426,7 @@ properties that are smaller than average (x̄ = {f(PM['x_bar'], 2)} m² against 
 adjustment b(X̄ − x̄) corrects the price estimate through the strong correlation between price and size
 (r = {f(PM['r'], 3)}). The estimated relative efficiency Var(ȳ)/Var(ȳ<sub>lr</sub>) = 1/(1 − r²) = {f(PM['RE'], 2)}
 agrees closely with the ratio of empirical MSEs of {f(PM['sim_RE'], 2)} over {PM['n_sim']:,} samples, in which both
-estimators are nearly unbiased. Measurement error in the auxiliary variable, such as the registered area, would reduce
+estimators are nearly unbiased. {miss_sentence}Measurement error in the auxiliary variable, such as the registered area, would reduce
 this gain in efficiency (Maneesha and Singh, 2002).</p>
 
 <h4>(i) Business implication</h4>
