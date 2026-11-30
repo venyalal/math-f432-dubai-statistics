@@ -1,0 +1,7 @@
+data/dld_raw/
+out/
+report.html
+report_tmp.pdf
+*.pdf
+__pycache__/
+.DS_Store
