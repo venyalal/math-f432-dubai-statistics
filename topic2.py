@@ -257,4 +257,6 @@ key = {
     "hottest_obs": f"{y.idxmax():%B %Y}", "hottest_obs_val": float(y.max()),
 }
 (OUT / "key.json").write_text(json.dumps(key, indent=2, default=float))
+(OUT / "reg_summary.txt").write_text(reg.summary().as_text())
+(OUT / "hw_summary.txt").write_text(hw.summary().as_text())
 print(json.dumps({k: key[k] for k in ["best", "reg", "peak_month", "peak_value", "peak_lo", "peak_hi"]}, indent=1))

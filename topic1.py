@@ -265,6 +265,7 @@ key = {
                                                 / sim_tab.loc["Regression estimator", "Empirical MSE"])},
 }
 (OUT / "key.json").write_text(json.dumps(key, indent=2, default=float))
+(OUT / "ols_summary.txt").write_text(m.summary().as_text())
 
 pd.set_option("display.width", 200)
 print(pd.DataFrame(steps, columns=["Step", "Rows"]))

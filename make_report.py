@@ -6,6 +6,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import html as htmlmod
+
 import pandas as pd
 from pypdf import PdfReader, PdfWriter
 
@@ -239,6 +241,9 @@ miss_sentence = ("" if mean_covers else
                  f"since across the {PM['n_sim']:,} repeated samples its 95% intervals covered Ȳ in {cov_mean:.1f}% of "
                  "cases, which is close to the nominal level of 95%. ")
 top1 = top.iloc[0]
+raw1 = htmlmod.escape((O1 / "ols_summary.txt").read_text())
+raw2a = htmlmod.escape((O2 / "reg_summary.txt").read_text())
+raw2b = htmlmod.escape((O2 / "hw_summary.txt").read_text())
 BED_WORDS = {0: "studio", 1: "one-bedroom", 2: "two-bedroom", 3: "three-bedroom", 4: "four-bedroom", 5: "five-bedroom"}
 top1_type = "villa" if top1["Villa"] == 1 else "flat"
 top1_desc = f"{BED_WORDS[int(top1['Bedrooms'])]} {top1_type} in {top1['Area']}"
@@ -276,6 +281,11 @@ figcaption {{ font-size: 9pt; font-weight: bold; margin-top: 2px; text-align: le
 .eq {{ text-align: left; margin: 3px 0 3px 1.5em; }}
 .pb {{ break-before: page; }}
 .ref p {{ padding-left: 2em; text-indent: -2em; text-align: left; }}
+.rawblock {{ border: 0.8px solid #888; background: #fafafa; padding: 5px 8px; margin: 8px 0; break-inside: avoid; }}
+.rawtitle {{ font-weight: bold; font-size: 9.3pt; margin-bottom: 3px; }}
+.rawlabel {{ font-size: 8.6pt; font-style: italic; margin: 4px 0 1px; }}
+pre {{ font-family: Menlo, Consolas, 'Courier New', monospace; font-size: 6.3pt; line-height: 1.12; margin: 0; break-inside: avoid; }}
+.qline {{ font-weight: bold; margin: 2px 0 5px; text-align: left; }}
 code {{ font-size: 9pt; }}
 </style></head><body>
 
@@ -288,7 +298,7 @@ Economics</i>, 13th edition, referred to below as TB1. A significance level of �
 <h2>TOPIC 1: Multiple Regression. What drives Dubai property prices?</h2>
 
 <h3>1.1 Question and dataset</h3>
-<h4>Question</h4>
+<p class='qline'>Question: Which property characteristics explain the registered sale price of Dubai residential property in 2025?</p>
 <p>The analysis examines which characteristics of a Dubai residential property explain its registered sale price.
 The characteristics considered are floor area, number of bedrooms, property type, off-plan status, parking and
 location. The effect of each is estimated with the others held constant, and the sample is also used to estimate the
@@ -334,6 +344,9 @@ auxiliary variable x. With X̄ the population mean size, x̄ the sample mean siz
 {t_est}
 {t_sim}
 {fig('sim', O1 / 'fig_sim.png', f"Sampling distributions of the two estimators over {PM['n_sim']:,} simple random samples")}
+<div class='rawblock'><div class='rawtitle'>Software output (Python, statsmodels)</div>
+<div class='rawlabel'>OLS summary of the multiple regression (n = {k1['n']:,})</div>
+<pre>{raw1}</pre></div>
 
 <h3>1.4 Inference</h3>
 
@@ -446,7 +459,7 @@ of bedrooms.</p>
 <h2 class='pb'>TOPIC 2: Forecasting. Dubai monthly temperature trend and next-12-month forecast</h2>
 
 <h3>2.1 Question and dataset</h3>
-<h4>Question</h4>
+<p class='qline'>Question: What trend and seasonal pattern does Dubai's monthly mean temperature show from 2010 to 2026, and what are the forecasts for the next 12 months?</p>
 <p>The analysis identifies the components present in Dubai's monthly mean temperature and tests whether a significant
 linear trend has existed since 2010. The forecasting methods of TB1 are compared with a machine-learning alternative,
 and the most accurate method is used to forecast the monthly mean temperature from {MONTHS[10]} 2026 to
@@ -475,6 +488,12 @@ scikit-learn 1.6, and figures were drawn with matplotlib. The code is in <code>t
 {t_sb}
 {fig('forecast', O2 / 'fig_forecast.png', 'Twelve-month forecast from the additive Holt-Winters model, with the 95% prediction interval')}
 {t_fc}
+<div class='rawblock'><div class='rawtitle'>Software output (Python, statsmodels)</div>
+<div class='rawlabel'>OLS summary of the trend and seasonal regression (full series, n = {k2['n']})</div>
+<pre>{raw2a}</pre></div>
+<div class='rawblock'><div class='rawtitle'>Software output (Python, statsmodels), continued</div>
+<div class='rawlabel'>Holt-Winters additive model fitted to the training period ({k2['start']} to {k2['train_end']}, n = {k2['train_n']})</div>
+<pre>{raw2b}</pre></div>
 
 <h3>2.4 Inference</h3>
 
