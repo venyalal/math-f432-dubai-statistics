@@ -12,6 +12,8 @@ from pypdf import PdfReader, PdfWriter
 ROOT = Path(__file__).parent
 O1, O2 = ROOT / "out" / "topic1", ROOT / "out" / "topic2"
 CODE_LINK = sys.argv[1] if len(sys.argv) > 1 else "&lt;link&gt;"
+if CODE_LINK.startswith("http"):
+    CODE_LINK = f"<a href='{CODE_LINK}'>{CODE_LINK}</a>"
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 PDF = ROOT / "MATH_F432_Assignment_2024A7PS0318U.pdf"
 
