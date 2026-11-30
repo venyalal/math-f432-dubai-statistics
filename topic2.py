@@ -74,7 +74,7 @@ ses = SimpleExpSmoothing(train["temp"], initialization_method="known",
                          initial_level=train["temp"].iloc[0]).fit(optimized=True)
 ses_alpha = ses.params["smoothing_level"]
 ses_one = ses.fittedvalues                                      # one-step-ahead
-results[f"Simple exp. smoothing (alpha={ses_alpha:.2f})"] = (
+results[f"Simple exponential smoothing (α = {ses_alpha:.2f})"] = (
     acc(train["temp"][1:], ses_one[1:]), acc(test["temp"], ses.forecast(H)))
 
 # (c) Holt-Winters, additive trend and additive seasonality

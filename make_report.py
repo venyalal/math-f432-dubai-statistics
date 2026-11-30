@@ -50,7 +50,9 @@ def table(key, df, caption, fmt=None, index=True, note=None):
     h = ["<div class='tbl'><table>", f"<caption>Table {T[key]}. {caption}</caption>", "<thead><tr>"]
     if index:
         h.append(f"<th class='l'>{df.index.name or ''}</th>")
-    h += [f"<th>{c}</th>" for c in df.columns] + ["</tr></thead><tbody>"]
+    text_cols = {c for c in df.columns if df[c].map(lambda v: isinstance(v, str)).all()}
+    h += [f"<th class='l'>{c}</th>" if c in text_cols else f"<th>{c}</th>" for c in df.columns]
+    h.append("</tr></thead><tbody>")
     for idx, row in df.iterrows():
         h.append("<tr>")
         if index:
@@ -237,6 +239,9 @@ miss_sentence = ("" if mean_covers else
                  f"since across the {PM['n_sim']:,} repeated samples its 95% intervals covered Ȳ in {cov_mean:.1f}% of "
                  "cases, which is close to the nominal level of 95%. ")
 top1 = top.iloc[0]
+BED_WORDS = {0: "studio", 1: "one-bedroom", 2: "two-bedroom", 3: "three-bedroom", 4: "four-bedroom", 5: "five-bedroom"}
+top1_type = "villa" if top1["Villa"] == 1 else "flat"
+top1_desc = f"{BED_WORDS[int(top1['Bedrooms'])]} {top1_type} in {top1['Area']}"
 
 
 def join(items):
@@ -399,7 +404,7 @@ errors of these coefficients and explains the instability of the Bedrooms estima
 larger than 3 in absolute value. The Durbin-Watson statistic of {f(D['dw'], 3)} is close to 2, as expected for a
 randomly drawn cross-section.</p>
 <p>In Figure {F['cooks']}, {D['n_infl']} observations exceed Cook's D = 4/n, and one exceeds 1. This observation is a
-{f(top1['Size'], 0)} m² villa sold for AED {f(top1['Price'], 1)} million (D = {f(D['max_cooks'], 2)}, Table {T['top']}).
+{f(top1['Size'], 0)} m², {top1_desc} sold for AED {f(top1['Price'], 1)} million (D = {f(D['max_cooks'], 2)}, Table {T['top']}).
 Table {T['sens']} shows that when the influential observations are excluded, Size, OffPlan and the three location
 effects keep their signs and remain significant, and the same holds with HC3 standard errors. Bedrooms is the
 exception. Its sign changes without the influential observations (b = {f(sens_raw.loc['Bedrooms', 'Without D>4/n'], 4)}),
@@ -468,7 +473,7 @@ scikit-learn 1.6, and figures were drawn with matplotlib. The code is in <code>t
 {fig('regfit', O2 / 'fig_regfit.png', 'Trend and seasonal regression: fit over the training period and forecast of the holdout')}
 {t_rc}
 {t_sb}
-{fig('forecast', O2 / 'fig_forecast.png', f'Twelve-month forecast ({k2["best"]}) with the 95% prediction interval')}
+{fig('forecast', O2 / 'fig_forecast.png', 'Twelve-month forecast from the additive Holt-Winters model, with the 95% prediction interval')}
 {t_fc}
 
 <h3>2.4 Inference</h3>
@@ -520,7 +525,7 @@ a MAPE of {f(sb.loc['Trend + seasonal regression', 'Holdout MAPE'], 2)}% for the
 α = {f(hw['smoothing_level'], 3)}, β = {f(hw['smoothing_trend'], 2)} and γ = {f(hw['smoothing_seasonal'], 2)}, so the
 slope and seasonal pattern remain fixed and only the level adapts. The model is therefore structurally similar to the
 regression, and the two forecasts in Table {T['fc']} share the same shape. The Holt-Winters forecasts are on average
-{f(fc_gap, 2)} °C higher, because the level has adapted to the warmer recent years, and this adaptation produced its
+{f(fc_gap, 2)} °C higher, because the level has adapted to the slightly above-average temperatures of the most recent years, a short-term fluctuation rather than a trend, and this adaptation produced its
 advantage on the holdout.</p>
 <p>The random forest, fitted on the lag-1 value, the lag-12 value and month indicators, attains a holdout MAPE of
 {f(sb.loc[RF, 'Holdout MAPE'], 2)}% and does not outperform Holt-Winters. Of the {k2['train_n']} training months,
