@@ -309,7 +309,7 @@ Economics</i>, 13th edition, referred to below as TB1. A significance level of Î
 <p class='qline'>Question: Which property characteristics explain the registered sale price of Dubai residential property in 2025?</p>
 <p>The analysis examines which characteristics of a Dubai residential property explain its registered sale price.
 The characteristics considered are floor area, number of bedrooms, property type, off-plan status, parking and
-location. The effect of each is estimated with the others held constant, and the sample is also used to estimate the
+location. The association of each with price is estimated with the others held constant, and the sample is also used to estimate the
 mean price of the whole 2025 market.</p>
 <h4>Dataset</h4>
 <p>The data are the sale transactions registered with the Dubai Land Department (DLD), originally published on the
