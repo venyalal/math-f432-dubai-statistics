@@ -244,6 +244,14 @@ top1 = top.iloc[0]
 raw1 = htmlmod.escape((O1 / "ols_summary.txt").read_text())
 raw2a = htmlmod.escape((O2 / "reg_summary.txt").read_text())
 raw2b = htmlmod.escape((O2 / "hw_summary.txt").read_text())
+COND_WARN = "The condition number is large"
+cond1 = (" The large condition number reported by statsmodels reflects the scale of Size (measured in square "
+         "metres) rather than severe collinearity, since all variance inflation factors are below 5."
+         if COND_WARN in raw1 and D["max_vif"] < 5 else "")
+cond2 = (f" The large condition number reported by statsmodels ({R['cond_no']:,.0f}) reflects the scale of the time "
+         f"index t, which runs from 1 to {k2['n']}, rather than collinearity, since the variance inflation factor of t "
+         f"is {R['vif_t']:.2f} and the largest variance inflation factor in the model is {R['max_vif']:.2f}."
+         if COND_WARN in raw2a and R["max_vif"] < 5 else "")
 BED_WORDS = {0: "studio", 1: "one-bedroom", 2: "two-bedroom", 3: "three-bedroom", 4: "four-bedroom", 5: "five-bedroom"}
 top1_type = "villa" if top1["Villa"] == 1 else "flat"
 top1_desc = f"{BED_WORDS[int(top1['Bedrooms'])]} {top1_type} in {top1['Area']}"
@@ -259,7 +267,7 @@ html = f"""<!doctype html><html><head><meta charset='utf-8'><title>MATH F432 Ass
 @page {{ size: A4; margin: 14mm 15mm 14mm 15mm; }}
 body {{ font-family: 'Times New Roman', Times, serif; font-size: 10.5pt; line-height: 1.36; color: #111; }}
 h1 {{ font-size: 15pt; margin: 6px 0 2px 0; }}
-h2 {{ font-size: 13pt; border-bottom: 1.5px solid #1f4e79; padding-bottom: 2px; margin: 16px 0 6px; color: #1f4e79; }}
+h2 {{ break-after: avoid; font-size: 13pt; border-bottom: 1.5px solid #1f4e79; padding-bottom: 2px; margin: 16px 0 6px; color: #1f4e79; }}
 h3 {{ font-size: 11.2pt; margin: 11px 0 4px; break-after: avoid; }}
 h4 {{ font-size: 10.5pt; margin: 8px 0 3px; font-style: italic; break-after: avoid; }}
 p {{ margin: 3px 0 6px; text-align: justify; }}
@@ -284,7 +292,7 @@ figcaption {{ font-size: 9pt; font-weight: bold; margin-top: 2px; text-align: le
 .rawblock {{ border: 0.8px solid #888; background: #fafafa; padding: 5px 8px; margin: 8px 0; break-inside: avoid; }}
 .rawtitle {{ font-weight: bold; font-size: 9.3pt; margin-bottom: 3px; }}
 .rawlabel {{ font-size: 8.6pt; font-style: italic; margin: 4px 0 1px; }}
-pre {{ font-family: Menlo, Consolas, 'Courier New', monospace; font-size: 6.3pt; line-height: 1.12; margin: 0; break-inside: avoid; }}
+pre {{ font-family: Menlo, Consolas, 'Courier New', monospace; font-size: 7.5pt; line-height: 1.12; margin: 0; break-inside: avoid; }}
 .qline {{ font-weight: bold; margin: 2px 0 5px; text-align: left; }}
 code {{ font-size: 9pt; }}
 </style></head><body>
@@ -410,7 +418,7 @@ potential multicollinearity. Two pairs exceed this value: Size and Bedrooms (r =
 since larger homes have more bedrooms, and Villa and Parking (r = {f(corr.loc['Villa', 'Parking'], 2)}), since villas
 rarely register a separate parking bay. The variance inflation factors in Table {T['vif']} are all below 5 (maximum
 {f(D['max_vif'], 2)}), so the multicollinearity is moderate rather than severe. It nevertheless inflates the standard
-errors of these coefficients and explains the instability of the Bedrooms estimate.</p>
+errors of these coefficients and explains the instability of the Bedrooms estimate.{cond1}</p>
 <p>The residuals widen as ŷ increases (Figure {F['resid']}), and the Breusch-Pagan test confirms non-constant variance
 (LM = {f(D['bp_lm'], 1)}, p {pv(D['bp_p'])}). The normal probability plot shows heavy tails, with skewness
 {f(D['skew'], 2)} and kurtosis {f(D['kurt'], 1)}, and {D['n_std_gt3']} observations have a standardised residual
@@ -456,7 +464,7 @@ would therefore obtain a fairer comparison from the price per square metre withi
 of bedrooms.</p>
 
 <!-- TOPIC 2 -->
-<h2 class='pb'>TOPIC 2: Forecasting. Dubai monthly temperature trend and next-12-month forecast</h2>
+<h2>TOPIC 2: Forecasting. Dubai monthly temperature trend and next-12-month forecast</h2>
 
 <h3>2.1 Question and dataset</h3>
 <p class='qline'>Question: What trend and seasonal pattern does Dubai's monthly mean temperature show from 2010 to 2026, and what are the forecasts for the next 12 months?</p>
@@ -530,7 +538,7 @@ such a short span, the year-to-year variation in annual means, from {f(k2['annua
 {k2['annual_min_year']} to {f(k2['annual_max'], 2)} °C in {k2['annual_max_year']}, is larger than any slow trend. The
 model as a whole is highly significant (F = {f(R['F'], 1)}, compared with F<sub>0.05; {R['df_model']}, {R['df']}</sub> =
 {f(R['F_crit'], 2)}), and R² = SSR/SST = {f(R['SSR'], 2)}/{f(R['SST'], 2)} = {f(R['SSR'] / R['SST'], 4)}, which agrees
-with the software value of {f(R['R2'], 4)}. Nearly all of this explained variation is seasonal.</p>
+with the software value of {f(R['R2'], 4)}. Nearly all of this explained variation is seasonal.{cond2}</p>
 
 <h4>(c) Selection of the best model (Table {T['sb']})</h4>
 <p>The 3-month moving average and simple exponential smoothing perform worst, with holdout MAPEs of

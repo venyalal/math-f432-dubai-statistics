@@ -11,6 +11,7 @@ import pandas as pd
 import statsmodels.formula.api as smf
 from scipy import stats
 from sklearn.ensemble import RandomForestRegressor
+from statsmodels.stats.outliers_influence import variance_inflation_factor
 from statsmodels.stats.stattools import durbin_watson
 from statsmodels.tsa.holtwinters import ExponentialSmoothing, SimpleExpSmoothing
 from statsmodels.tsa.seasonal import seasonal_decompose
@@ -123,6 +124,8 @@ p_val = 2 * stats.t.sf(abs(t_stat), dfe)
 dw = durbin_watson(reg.resid)
 reg_hac = smf.ols(FORMULA, df).fit(cov_type="HAC", cov_kwds={"maxlags": 12})
 F_crit = stats.f.ppf(1 - ALPHA, reg.df_model, dfe)
+Xd = reg.model.exog
+vif2 = [variance_inflation_factor(Xd, i) for i in range(1, Xd.shape[1])]
 
 # 12-month forecast, both seasonal models refitted on all data
 fut_idx = pd.date_range(y.index[-1] + pd.offsets.MonthBegin(1), periods=H, freq="MS")
@@ -249,7 +252,8 @@ key = {
             "per_decade": float(b1 * 120), "per_decade_lo": float((b1 - t_crit * se1) * 120),
             "per_decade_hi": float((b1 + t_crit * se1) * 120),
             "dw": float(dw), "hac_t": float(reg_hac.tvalues["t"]), "hac_p": float(reg_hac.pvalues["t"]),
-            "hac_se": float(reg_hac.bse["t"])},
+            "hac_se": float(reg_hac.bse["t"]), "max_vif": float(max(vif2)), "vif_t": float(vif2[-1]),
+            "cond_no": float(reg.condition_number)},
     "peak_month": f"{peak:%B %Y}", "peak_value": float(fc.loc[peak, "forecast"]),
     "peak_lo": float(fc.loc[peak, "lo95"]), "peak_hi": float(fc.loc[peak, "hi95"]),
     "trough_month": f"{fc['forecast'].idxmin():%B %Y}", "trough_value": float(fc["forecast"].min()),
